@@ -1,0 +1,42 @@
+[package]
+name = "rustlauncher"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+android-activity = { version = "0.6", features = ["game-activity"] }
+eframe = { version = "0.29", default-features = false, features = ["wgpu", "android-game-activity"] }
+winit = { version = "0.30", features = ["android-game-activity"] }
+jni = "0.21"
+log = "0.4"
+android_logger = "0.14"
+
+[package.metadata.android]
+package = "dev.rust.launcher"
+build_targets = ["aarch64-linux-android"]
+
+[package.metadata.android.sdk]
+min_sdk_version = 26
+target_sdk_version = 34
+
+[package.metadata.android.application.activity]
+launch_mode = "singleTask"
+exported = true
+
+[[package.metadata.android.application.activity.intent_filter]]
+actions = ["android.intent.action.MAIN"]
+categories = ["android.intent.category.HOME", "android.intent.category.DEFAULT"]
+
+[[package.metadata.android.queries.intent]]
+actions = ["android.intent.action.MAIN"]
+categories = ["android.intent.category.LAUNCHER"]
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true
