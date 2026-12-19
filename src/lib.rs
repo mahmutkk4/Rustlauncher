@@ -506,4 +506,41 @@ impl eframe::App for Launcher {
             self.query.clear();
         }
         if let Some(pkg) = result.1 {
-   
+               self.toggle_fav(&pkg, now);
+        }
+
+        let msg = self.toast.as_ref().filter(|(_, u)| now < *u).map(|(m, _)| m.clone());
+        match msg {
+            Some(m) => {
+                let full = ctx.screen_rect();
+                let p = ctx.layer_painter(egui::LayerId::new(egui::Order::Foreground, egui::Id::new("toast")));
+                let c = Pos2::new(full.center().x, full.bottom() - 130.0);
+                let r = Rect::from_center_size(c, Vec2::new((m.chars().count() as f32 * 9.0 + 40.0).min(full.width() - 20.0), 40.0));
+                p.rect_filled(r, 20.0, Color32::from_black_alpha(210));
+                p.text(c, Align2::CENTER_CENTER, m, FontId::proportional(14.0), Color32::WHITE);
+                ctx.request_repaint_after(Duration::from_millis(500));
+            }
+            None => self.toast = None,
+        }
+    }
+}
+
+#[no_mangle]
+fn android_main(app: AndroidApp) {
+    android_logger::init_once(android_logger::Config::default().with_max_level(log::LevelFilter::Info));
+    let mut opts = eframe::NativeOptions::default();
+    let a = app.clone();
+    opts.event_loop_builder = Some(Box::new(move |b| {
+        use winit::platform::android::EventLoopBuilderExtAndroid;
+        b.with_android_app(a);
+    }));
+    let _ = eframe::run_native(
+        "Launcher",
+        opts,
+        Box::new(move |cc| {
+            setup_fonts(&cc.egui_ctx);
+            cc.egui_ctx.set_visuals(egui::Visuals::dark());
+            Ok(Box::new(Launcher::new(app, cc.egui_ctx.clone())))
+        }),
+    );
+}
