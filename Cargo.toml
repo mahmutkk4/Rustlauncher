@@ -40,3 +40,4 @@ lto = "fat"
 codegen-units = 1
 panic = "abort"
 strip = true
+libc = "0.2"
