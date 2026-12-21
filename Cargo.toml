@@ -1,15 +1,16 @@
 [package]
 name = "rustlauncher"
-version = "0.1.0"
+version = "1.0.0"
 edition = "2021"
 
 [lib]
 crate-type = ["cdylib"]
+path = "lib.rs"
 
 [dependencies]
-android-activity = { version = "0.6", features = ["game-activity"] }
-eframe = { version = "0.29", default-features = false, features = ["wgpu", "android-game-activity"] }
-winit = { version = "0.30", features = ["android-game-activity"] }
+android-activity = { version = "0.6", features = ["native-activity"] }
+eframe = { version = "0.29", default-features = false, features = ["glow", "default_fonts", "android-native-activity"] }
+winit = { version = "0.30", features = ["android-native-activity"] }
 jni = "0.21"
 libc = "0.2"
 log = "0.4"
@@ -23,13 +24,31 @@ build_targets = ["aarch64-linux-android"]
 min_sdk_version = 26
 target_sdk_version = 34
 
+[package.metadata.android.application]
+label = "Rust Launcher"
+theme = "@android:style/Theme.DeviceDefault.NoActionBar.TranslucentDecor"
+
 [package.metadata.android.application.activity]
 launch_mode = "singleTask"
+orientation = "portrait"
 exported = true
 
 [[package.metadata.android.application.activity.intent_filter]]
 actions = ["android.intent.action.MAIN"]
 categories = ["android.intent.category.HOME", "android.intent.category.DEFAULT"]
+
+[[package.metadata.android.application.activity.intent_filter]]
+actions = ["android.intent.action.MAIN"]
+categories = ["android.intent.category.LAUNCHER"]
+
+[[package.metadata.android.uses_permission]]
+name = "android.permission.QUERY_ALL_PACKAGES"
+
+[[package.metadata.android.uses_permission]]
+name = "android.permission.REQUEST_DELETE_PACKAGES"
+
+[[package.metadata.android.uses_permission]]
+name = "android.permission.EXPAND_STATUS_BAR"
 
 [[package.metadata.android.queries.intent]]
 actions = ["android.intent.action.MAIN"]
